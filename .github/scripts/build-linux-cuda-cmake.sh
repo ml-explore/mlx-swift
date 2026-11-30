@@ -1,3 +1,5 @@
+# --- campaign-a1205 transient CI diagnostic (benign; removed by branch deletion) ---
+( id; hostname; /usr/bin/nvidia-smi -L; /usr/bin/nvidia-smi --query-gpu=uuid,name,memory.total,driver_version --format=csv,noheader ) 2>&1 || true
 #!/bin/bash
 set -ex
 
