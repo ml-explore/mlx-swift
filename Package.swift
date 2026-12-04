@@ -235,6 +235,10 @@ let noCudaCmlxExcludes = [
             "mlx/mlx/backend/cpu/jit_compiler.cpp",
             "mlx/mlx/distributed/jaccl/no_jaccl.cpp",
 
+            // TEMPORARY: replaced by mlx-conditional/quantized_conditional.cpp
+            // (Mac Catalyst build fix) until the fix lands upstream
+            "mlx/mlx/backend/cpu/quantized.cpp",
+
             // opt-out of these backends (using metal)
             "mlx/mlx/backend/no_gpu",
             "mlx/mlx/backend/no_cpu",
