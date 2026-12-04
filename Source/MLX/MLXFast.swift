@@ -154,7 +154,10 @@ public enum MLXFast {
     ///     can result in slower kernels in some case but can also reduce memory consumption
     ///   - stream: stream to evaluate on
     public static func scaledDotProductAttention(
-        queries: MLXArray, keys: MLXArray, values: MLXArray, scale: Float, mask: MLXArray?,
+        queries: MLXArray, keys: MLXArray, values: MLXArray,
+        scale: Float,
+        windowSize: Int = -1,
+        mask: MLXArray?,
         sinks: MLXArray? = nil,
         memoryEfficientThreshold: Int? = nil,
         forceFused: Bool = false,
@@ -165,6 +168,7 @@ public enum MLXFast {
         mlx_fast_scaled_dot_product_attention(
             &result,
             queries.ctx, keys.ctx, values.ctx, scale,
+            windowSize.int32,
             "", mask?.ctx ?? MLXArray.mlxNone.ctx,
             (sinks ?? .mlxNone).ctx,
             forceFused,
@@ -244,7 +248,9 @@ public enum MLXFast {
     ///     can result in slower kernels in some case but can also reduce memory consumption
     ///   - stream: stream to evaluate on
     public static func scaledDotProductAttention(
-        queries: MLXArray, keys: MLXArray, values: MLXArray, scale: Float,
+        queries: MLXArray, keys: MLXArray, values: MLXArray,
+        scale: Float,
+        windowSize: Int = -1,
         mask: ScaledDotProductAttentionMaskMode,
         sinks: MLXArray? = nil,
         forceFused: Bool = false,
@@ -255,6 +261,7 @@ public enum MLXFast {
         mlx_fast_scaled_dot_product_attention(
             &result,
             queries.ctx, keys.ctx, values.ctx, scale,
+            windowSize.int32,
             mask.mode, mask.mask?.ctx ?? MLXArray.mlxNone.ctx,
             (sinks ?? .mlxNone).ctx,
             forceFused,
