@@ -147,6 +147,9 @@ public enum MLXFast {
     ///   - keys: keys with shape `[B, N_kv, T_kv, D]`
     ///   - values: values with shape `[B, N_kv, T_kv, D]`
     ///   - scale: scale for queries, typically `1 / sqrt(q.dim(-1))`
+    ///   - windowSize: size of the sliding window.  A
+    ///     query attends only to keys less than `windowSize` positions
+    ///     away. Use `-1` for no window. Must not be `0`
     ///   - mask: mask array
     ///   - sinks: optional array of attention sinks
     ///   - memoryEfficientThreshold: unused
@@ -242,6 +245,9 @@ public enum MLXFast {
     ///   - keys: keys with shape `[B, N_kv, T_kv, D]`
     ///   - values: values with shape `[B, N_kv, T_kv, D]`
     ///   - scale: scale for queries, typically `1 / sqrt(q.dim(-1))`
+    ///   - windowSize: size of the sliding window.  A
+    ///     query attends only to keys less than `windowSize` positions
+    ///     away. Use `-1` for no window. Must not be `0`
     ///   - mask: a ``ScaledDotProductAttentionMaskMode``
     ///   - sinks: optional array of attention sinks
     ///   - forceFused: If `true` use a fused kernel regardless of the heuristic choice.  This
