@@ -236,12 +236,23 @@ extension MLXArray {
     /// ### See Also
     /// - <doc:initialization>
     public convenience init(bfloat16 value: Float32) {
-        let stream = StreamOrDevice.default
-        let v_mlx = mlx_array_new_float(Float32(value))
-        defer { mlx_array_free(v_mlx) }
-        var v_bfloat = mlx_array_new()
-        mlx_astype(&v_bfloat, v_mlx, DType.bfloat16.cmlxDtype, stream.ctx)
-        self.init(v_bfloat)
+        // Build the bfloat16 scalar from its bits. An `astype` from a float32 scalar
+        // would leave an AsType node in the graph, so every op that mixes a Swift
+        // scalar with a bfloat16 array would run an extra kernel on each evaluation.
+        var bits = Self.bfloat16Bits(value)
+        self.init(
+            withUnsafePointer(to: &bits) { ptr in
+                mlx_array_new_data(ptr, [], 0, DType.bfloat16.cmlxDtype)
+            })
+    }
+
+    /// Round-to-nearest-even float32 -> bfloat16 conversion, matching
+    /// `_MLX_BFloat16(const float&)` in `mlx/types/bf16.h`.
+    static func bfloat16Bits(_ value: Float32) -> UInt16 {
+        if value.isNaN { return 0x7FC0 }
+        var u = value.bitPattern
+        u &+= ((u >> 16) & 1) &+ 0x7FFF
+        return UInt16(truncatingIfNeeded: u >> 16)
     }
 
     /// Initializer allowing creation of scalar (0-dimension) `MLXArray` from a `HasDType` value
