@@ -63,8 +63,13 @@ func shardLinearBody(world: MLXDistributed.Group) throws {
         XCTAssertTrue(
             qy.allClose(qy2, rtol: 1e-4, atol: 1e-6).item(Bool.self),
             "quantized sharded-to-all must reproduce the unsharded output")
+        // Python uses the default allclose tolerance here, but the full and
+        // sharded layers can take different Metal kernels: on gen 15+ GPUs
+        // (M4) without NAX the full 1024x1024 float32 layer routes to
+        // affine_qmv_mma while the narrower shard (N < 512) stays on qmv.  Both
+        // accumulate in float32 but in a different order.
         XCTAssertTrue(
-            qy[lower ..< upper, axis: 1].allClose(qy1, rtol: 1e-5, atol: 1e-8).item(Bool.self),
+            qy[lower ..< upper, axis: 1].allClose(qy1, rtol: 1e-4, atol: 1e-6).item(Bool.self),
             "quantized all-to-sharded must reproduce this rank's slice")
 
         // MARK: - a non affine mode, which carries no quantization biases
