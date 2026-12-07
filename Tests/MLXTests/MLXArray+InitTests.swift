@@ -499,4 +499,34 @@ struct MLXArrayInitTests {
             print(mean(array))
         }
     #endif
+
+    // MARK: - bfloat16 scalars
+
+    @Test func bfloat16ScalarMatchesAstype() {
+        let values: [Float] = [
+            0, -0, 1, -1, 0.5, 1 / 3, 3.14159, 1e-6, -2.5e-3, 65504, 1e30, -1e30,
+            Float.leastNonzeroMagnitude, Float.leastNormalMagnitude, Float.greatestFiniteMagnitude,
+            .infinity, -.infinity,
+            // round-to-nearest-even ties
+            Float(bitPattern: 0x3F80_8000), Float(bitPattern: 0x3F81_8000),
+        ]
+        for v in values {
+            let direct = MLXArray(bfloat16: v)
+            let viaAstype = MLXArray(v).asType(.bfloat16)
+            #expect(direct.dtype == .bfloat16)
+            #expect(direct.shape == [])
+            #expect(
+                direct.asType(.float32).item(Float.self).bitPattern
+                    == viaAstype.asType(.float32).item(Float.self).bitPattern, "value \(v)")
+        }
+        #expect(MLXArray(bfloat16: .nan).asType(.float32).item(Float.self).isNaN)
+    }
+
+    @Test func bfloat16ScalarHasNoAstypeNode() {
+        let x = MLXArray.ones([4], dtype: .bfloat16)
+        let y = x * Float(0.5)
+        #expect(y.dtype == .bfloat16)
+        #expect(!exportToDot([y]).contains("AsType"))
+        expectEqual(y, MLXArray([0.5, 0.5, 0.5, 0.5] as [Float]).asType(.bfloat16))
+    }
 }
