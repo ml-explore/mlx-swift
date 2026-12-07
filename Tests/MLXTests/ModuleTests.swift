@@ -1,7 +1,7 @@
 // Copyright © 2024 Apple Inc.
 
 import Foundation
-import MLX
+@_spi(UpdateCount) import MLX
 import Testing
 
 @testable import MLXNN
@@ -993,5 +993,14 @@ struct ModuleTests {
         // https://github.com/ml-explore/mlx-swift/issues/317
         // Unable to get @ModuleInfo for Sequential.layers -- must be wrapped to receive updates
         quantize(model: s)
+    }
+
+    @Test func updateParametersCountsAsAnInPlaceUpdate() {
+        let linear = Linear(2, 2)
+        let weight = linear.weight
+        #expect(weight.updateCount == 0)
+        linear.update(parameters: .unflattened(["weight": MLXArray.ones([2, 2])]))
+        #expect(ObjectIdentifier(linear.weight) == ObjectIdentifier(weight))
+        #expect(weight.updateCount == 1)
     }
 }

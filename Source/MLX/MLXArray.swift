@@ -23,6 +23,18 @@ public class MLXArray: ExpressibleByArrayLiteral {
     /// (immutable) can use this property.
     @_spi(Sealing) public internal(set) var isSealed = false
 
+    /// The number of times `_updateInternal(_:)` replaced the contents of this array.
+    ///
+    /// In-place operations such as `+=` and subscript assignment keep the same `MLXArray`
+    /// object but give it new contents, so object identity cannot tell them apart. Read this
+    /// count twice: if it changed in between, the contents were replaced.
+    ///
+    /// A compiled function (`compile(inputs:outputs:_:)`) writes its new state back into
+    /// every unsealed array of `outputs` on each call, which counts as one update whether
+    /// or not the function changed it. Tracing does not count, including in-place updates
+    /// the function makes to its state while it is being traced.
+    @_spi(UpdateCount) public internal(set) var updateCount = 0
+
     /// Initialize with the given +1 context (transfer ownership).
     ///
     /// This initializer is for `Cmlx` interoperation.
@@ -642,6 +654,7 @@ public class MLXArray: ExpressibleByArrayLiteral {
         mlx_array_set(&new, array.ctx)
         mlx_array_free(self.ctx)
         self.ctx = new
+        updateCount += 1
     }
 
     /// Seal the array: see ``isSealed``.  This is irreversible and idempotent.
