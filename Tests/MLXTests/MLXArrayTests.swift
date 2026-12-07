@@ -231,4 +231,30 @@ struct MLXArrayTests {
         #expect(a.asArray(Float.self) == [1, 2, 3])
     }
 
+    @Test func updateCountCountsInPlaceUpdates() {
+        let a = MLXArray([1, 2, 3] as [Float])
+        #expect(a.updateCount == 0)
+
+        // Operations that return a new array leave this one alone.
+        let b = a + 1
+        _ = a[1...]
+        _ = a.asType(.float16)
+        #expect(a.updateCount == 0)
+        #expect(b.updateCount == 0)
+
+        // `alias` is the same object as `a`, as a dictionary value or parameter would be.
+        var alias = a
+        alias += 1
+        #expect(ObjectIdentifier(alias) == ObjectIdentifier(a))
+        #expect(a.updateCount == 1)
+        alias *= 2
+        alias[0] = MLXArray(Float(0))
+        #expect(a.updateCount == 3)
+        #expect(a.asArray(Float.self) == [0, 6, 8])
+
+        // Replacing the contents with themselves still counts.
+        a._updateInternal(a)
+        #expect(a.updateCount == 4)
+    }
+
 }
