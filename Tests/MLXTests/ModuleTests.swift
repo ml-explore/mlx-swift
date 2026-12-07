@@ -1,7 +1,7 @@
 // Copyright © 2024 Apple Inc.
 
 import Foundation
-import MLX
+@_spi(UpdateCount) import MLX
 import Testing
 
 @testable import MLXNN

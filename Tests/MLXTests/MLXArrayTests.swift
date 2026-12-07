@@ -4,7 +4,7 @@ import Foundation
 import Metal
 import Testing
 
-@testable import MLX
+@_spi(UpdateCount) @testable import MLX
 
 @Suite
 struct MLXArrayTests {
@@ -255,6 +255,31 @@ struct MLXArrayTests {
         // Replacing the contents with themselves still counts.
         a._updateInternal(a)
         #expect(a.updateCount == 4)
+    }
+
+    @Test func updateCountThroughCompile() {
+        // State the function only reads: tracing swaps it for a tracer and
+        // back, which is not an update.
+        let constant = MLXArray([1, 2, 3] as [Float])
+        let add = compile(inputs: [constant], outputs: []) { (x: MLXArray) in
+            x + constant
+        }
+        #expect(add(MLXArray([1, 1, 1] as [Float])).asArray(Float.self) == [2, 3, 4])
+        #expect(add(MLXArray([2, 2, 2] as [Float])).asArray(Float.self) == [3, 4, 5])
+        #expect(constant.updateCount == 0)
+
+        // State the function changes: each call writes the new state back
+        // once, and the in-place update made while tracing does not count.
+        var state = MLXArray([1, 2, 3] as [Float])
+        let accumulate = compile(inputs: [state], outputs: [state]) { (x: MLXArray) in
+            state += x
+            return sum(state)
+        }
+        eval(accumulate(MLXArray([1, 1, 1] as [Float])))
+        #expect(state.updateCount == 1)
+        eval(accumulate(MLXArray([1, 1, 1] as [Float])))
+        #expect(state.updateCount == 2)
+        #expect(state.asArray(Float.self) == [3, 4, 5])
     }
 
 }
