@@ -210,6 +210,47 @@ struct TransformTests {
         #expect(state.o!.item(Float.self) == -8)
     }
 
+    @Test func compiledReturnsStateArray() {
+        // the function returns the state array itself, the same object that
+        // holds a tracer while the function is traced
+        let state = CompileTestState()
+
+        func testState(_ x: [MLXArray]) -> [MLXArray] {
+            [x[0] + state.y, state.y]
+        }
+
+        let compiled = compile(inputs: [state], testState(_:))
+
+        let r1 = compiled([MLXArray(5)])
+        #expect(r1[0].item(Float.self) == 7)
+        #expect(r1[1].item(Float.self) == 2)
+
+        state.y = MLXArray(8)
+        let r2 = compiled([MLXArray(3)])
+        #expect(r2[0].item(Float.self) == 11)
+        #expect(r2[1].item(Float.self) == 8)
+    }
+
+    @Test func compiledReturnsMutatedStateArray() {
+        // the function updates the state in place and returns it
+        let state = CompileTestState()
+
+        func testState(_ x: [MLXArray]) -> [MLXArray] {
+            state.y += x[0]
+            return [state.y]
+        }
+
+        let compiled = compile(inputs: [state], outputs: [state], testState(_:))
+
+        let r1 = compiled([MLXArray(3)])
+        #expect(r1[0].item(Float.self) == 5)
+        #expect(state.y.item(Float.self) == 5)
+
+        let r2 = compiled([MLXArray(4)])
+        #expect(r2[0].item(Float.self) == 9)
+        #expect(state.y.item(Float.self) == 9)
+    }
+
     // https://github.com/ml-explore/mlx-swift-lm/issues/586 --
     // compile can capture Module parameters
     class ScaleModule: Module, UnaryLayer {
