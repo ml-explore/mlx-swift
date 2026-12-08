@@ -248,8 +248,10 @@ final class CompiledFunction: @unchecked (Sendable) {
             }
 
             // call the function with the tracer arguments
-            // and the state holding tracers
-            let result = f(tracerArguments)
+            // and the state holding tracers.  Copy the results: the function
+            // may return a state array itself, and putting the original
+            // values back below would replace the tracer in it too
+            let result = f(tracerArguments).map { $0.copyContext() }
 
             // recapture the state as it may have changed
             let stateOutputTracers = outputs.flatMap { $0.innerState() }
