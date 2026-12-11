@@ -28,9 +28,7 @@ public enum GPU {
 
     /// Whether MLX can run on a CUDA device. Always `false` in a Metal build.
     public static var isCUDAAvailable: Bool {
-        var available = false
-        mlx_cuda_is_available(&available)
-        return available
+        false
     }
 
     /// Get the actively used memory in bytes.
