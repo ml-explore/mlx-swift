@@ -10,4 +10,12 @@ struct GPUTests {
         #expect(GPU.isMetalAvailable)
         #expect(!GPU.isCUDAAvailable)
     }
+
+    @Test func devicesReportTheHardwareTheyRunOn() {
+        #expect(Device.gpu.acceleratorType == .metal)
+        #expect(Device.cpu.acceleratorType == .cpu)
+        Device.withDefaultDevice(.cpu) {
+            #expect(Device.defaultDevice().acceleratorType == .cpu)
+        }
+    }
 }

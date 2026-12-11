@@ -26,6 +26,16 @@ public enum DeviceType: String, Hashable, Sendable {
     }
 }
 
+/// The hardware a ``Device`` runs on.
+///
+/// ``DeviceType/gpu`` names the GPU of whichever backend MLX was built with. Code that runs a
+/// backend's own kernels checks ``Device/acceleratorType`` instead.
+public enum AcceleratorType: String, Hashable, Sendable {
+    case cpu
+    case metal
+    case cuda
+}
+
 /// Representation of a Device in MLX.
 ///
 /// This is typically used with ``withDefaultDevice(_:_:)-17vjl`` or ``Stream/withNewDefaultStream(device:_:)-5bwc3``.
@@ -120,6 +130,26 @@ public final class Device: @unchecked Sendable, Hashable {
         var cDeviceType = MLX_CPU
         mlx_device_get_type(&cDeviceType, ctx)
         return DeviceType(cDeviceType)
+    }
+
+    /// The hardware this device runs on: the CPU, or the GPU of the backend MLX was built with.
+    ///
+    /// ```swift
+    /// if Device.defaultDevice().acceleratorType == .metal {
+    ///     // run a Metal kernel
+    /// }
+    /// ```
+    public var acceleratorType: AcceleratorType {
+        switch deviceType {
+        case .cpu:
+            return .cpu
+        case .gpu:
+            #if canImport(Metal)
+                return .metal
+            #else
+                return .cuda
+            #endif
+        }
     }
 
     /// Return the current default device.
