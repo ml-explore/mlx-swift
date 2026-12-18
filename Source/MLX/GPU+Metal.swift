@@ -16,6 +16,21 @@ public enum GPU {
 
     public typealias Snapshot = Memory.Snapshot
 
+    /// Whether MLX can run on a Metal device.
+    ///
+    /// ``Device/gpu`` names the GPU of whichever backend MLX was built with, so code that runs
+    /// a Metal kernel should check this rather than the device type.
+    public static var isMetalAvailable: Bool {
+        var available = false
+        mlx_metal_is_available(&available)
+        return available
+    }
+
+    /// Whether MLX can run on a CUDA device. Always `false` in a Metal build.
+    public static var isCUDAAvailable: Bool {
+        false
+    }
+
     /// Get the actively used memory in bytes.
     ///
     /// Note, this will not always match memory use reported by the system because
