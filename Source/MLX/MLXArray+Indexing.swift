@@ -717,7 +717,7 @@ func getItemND(
     src = MLXArray(result)
 
     // Unsqueeze handling
-    if remainingIndices.count > src.ndim || squeezeNeeded {
+    if squeezeNeeded || remainingIndices.contains(where: { $0.isNewAxis }) {
         var newShape = [Int]()
         var axis = 0
         for item in remainingIndices {
@@ -732,7 +732,7 @@ func getItemND(
         }
         newShape.append(contentsOf: src.shape.suffix(from: axis))
 
-        src = src.reshaped(newShape)
+        src = src.reshaped(newShape, stream: stream)
     }
 
     return src
