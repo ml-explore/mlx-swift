@@ -519,6 +519,22 @@ struct MLXArrayIndexingTests {
             [3, 2, 2, 3, 1, 2], 17460)
     }
 
+    @Test func newAxisWithFewerIndicesThanDimensions() {
+        let a = MLXArray(0 ..< 60, [3, 4, 5])
+
+        // a[None, :2]
+        check(a[.newAxis, ..<2], [1, 2, 4, 5], 780)
+
+        // a[1:, None]
+        check(a[1..., .newAxis], [2, 1, 4, 5], 1580)
+
+        // i = mx.array([2, 1])
+        let i = MLXArray([2, 1])
+
+        // a[i, None]
+        check(a[i, .newAxis], [2, 1, 4, 5], 1580)
+    }
+
     // MARK: - Full Indexing - Write
 
     @Test func fullIndexWriteSingle() {
