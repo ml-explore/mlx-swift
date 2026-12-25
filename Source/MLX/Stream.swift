@@ -303,6 +303,11 @@ public final class Stream: @unchecked Sendable, Equatable {
         return streams.defaultStream.device
     }
 
+    /// The type of the C++ core's default device, which the scoped defaults do not change.
+    static var coreDefaultDeviceType: DeviceType {
+        globalStreams.defaultDeviceType
+    }
+
     var device: Device { Device(stream: ctx) }
     var index: Int {
         var index: Int32 = 0

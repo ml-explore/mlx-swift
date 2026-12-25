@@ -279,7 +279,18 @@ final class CompiledFunction: @unchecked (Sendable) {
         // evalLock is already held by call(_:expected:) and covers everything through
         // mlx_closure_apply below, which is where the trace runs.
         var compiled = mlx_closure_new()
-        let compileStatus = mlx_detail_compile(&compiled, innerClosure, id, shapeless, [], 0)
+        let compileStatus: Int32
+        let stream = Stream.defaultStream
+        if stream.device.deviceType == .cpu && Stream.coreDefaultDeviceType != .cpu {
+            // mlx checks that it can compile for the core's default device only.  Fused CPU
+            // operations need a C++ compiler at run time, so call the function as is.
+            compileStatus = mlx_closure_set(&compiled, innerClosure)
+        } else {
+            // The traced operations keep their stream, and the cache compares the default
+            // stream of the core, not the task local one, so add that one to the key.
+            var key = UInt64(stream.index)
+            compileStatus = mlx_detail_compile(&compiled, innerClosure, id, shapeless, &key, 1)
+        }
         defer {
             mlx_closure_free(compiled)
         }
