@@ -45,6 +45,7 @@ be recompiled:
 * Changing the shape or number of dimensions
 * Changing the type of any of the inputs
 * Changing the number of inputs to the function
+* Calling the function with a different default stream, see <doc:using-streams>
 
 In certain cases only some of the compilation stack will be rerun (for
 example when changing the shapes) and in other cases the full compilation
@@ -110,7 +111,8 @@ five times faster.
 
 > As of the latest MLX, CPU functions are not fully compiled. Compiling CPU
 functions can still be helpful, but won't typically result in as large a
-speedup as compiling operations that run on the GPU.
+speedup as compiling operations that run on the GPU. A compiled function called
+inside `Device.withDefaultDevice(.cpu)` on a machine with a GPU is not compiled.
 
 ## Debugging
 
