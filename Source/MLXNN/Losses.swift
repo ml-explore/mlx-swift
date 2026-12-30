@@ -29,7 +29,7 @@ public enum LossReduction: String, Sendable {
 /// - Parameters:
 ///   - logits: unnormalized predicted logits
 ///   - targets: target values, as class indices or class probabilities
-///   - weights: weights for each target
+///   - weights: one weight per loss, with the class axis removed from the logits shape
 ///   - axis: axis over which to compute softmax
 ///   - labelSmoothing: label smoothing factor, range [0, 1)
 ///   - reduction: reduction type
@@ -73,7 +73,7 @@ public func crossEntropy(
     }
 
     if let weights {
-        precondition(weights.shape == targets.shape)
+        precondition(weights.shape == loss.shape)
         loss = loss * weights
     }
 

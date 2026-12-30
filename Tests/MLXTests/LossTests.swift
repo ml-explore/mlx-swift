@@ -40,6 +40,15 @@ struct LossTests {
         expectEqual(loss, expected, atol: 1e-5)
     }
 
+    @Test func crossEntropyWeightedProbabilities() {
+        // Each column is one example with probabilities for three classes.
+        let logits = MLXArray(converting: [2.0, -1.0, -1.0, 2.0, 0.0, 0.0], [3, 2])
+        let targets = MLXArray(converting: [0.75, 0.0, 0.25, 0.5, 0.0, 0.5], [3, 2])
+        let weights = MLXArray(converting: [2.0, 0.5])
+        let loss = crossEntropy(logits: logits, targets: targets, weights: weights, axis: 0)
+        expectEqual(loss, MLXArray(converting: [1.839692, 0.584923]), atol: 1e-5)
+    }
+
     @Test func nllLossAxis() {
         // nn.losses.nll_loss(inputs, targets, axis=0) -> [-2, -2]
         let inputs = MLXArray(converting: [2.0, -1.0, -1.0, 2.0, 0.0, 0.0], [3, 2])
