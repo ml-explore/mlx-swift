@@ -65,6 +65,28 @@ struct NestedTests {
         #expect(n == n2)
     }
 
+    @Test func unflattenMixedKeys() {
+        let expected = NestedDictionary<String, Int>(values: [
+            "x": .dictionary(["0": .value(1), "lm_head": .value(2)])
+        ])
+        let flat = expected.flattened()
+        #expect(NestedDictionary.unflattened(flat) == expected)
+        #expect(NestedDictionary.unflattened(flat.reversed()) == expected)
+        #expect(NestedDictionary.unflattened(["x.0": 1, "x.lm_head": 2]) == expected)
+    }
+
+    @Test func unflattenNoncanonicalIndices() {
+        for key in ["-1", "+1", "01", " 1 ", "1_0"] {
+            let result = NestedItem<String, Int>.unflattened([(key, 1), ("1", 2)])
+            #expect(result == .dictionary([key: .value(1), "1": .value(2)]))
+        }
+    }
+
+    @Test func unflattenSparseIndices() {
+        let result = NestedItem<String, Int>.unflattened([("2", 3), ("0", 1)])
+        #expect(result == .array([.value(1), .none, .value(3)]))
+    }
+
     @Test func flattenedValues() {
         // replacingValues() uses the original structure
         // and makes an identical structure with new values

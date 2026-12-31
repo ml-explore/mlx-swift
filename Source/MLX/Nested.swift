@@ -464,21 +464,6 @@ public indirect enum NestedItem<Key: Hashable, Element>: IndentedDescription {
         return unflattenedRecurse(tree)
     }
 
-    // see unflattenedRecurse() -- the inferred type of structure to create
-    private enum UnflattenKind {
-        case list
-        case dictionary
-
-        static func detect(key: String) -> UnflattenKind {
-            let first = key.prefix { $0 != "." }
-            if Int(first) != nil {
-                return .list
-            } else {
-                return .dictionary
-            }
-        }
-    }
-
     private static func unflattenedRecurse(_ tree: some Collection<(String, Element)>)
         -> NestedItem<
             String, Element
@@ -502,29 +487,21 @@ public indirect enum NestedItem<Key: Hashable, Element>: IndentedDescription {
             children[String(current), default: []].append((String(next), value))
         }
 
-        switch UnflattenKind.detect(key: tree.first!.0) {
-        case .list:
-            if children.isEmpty {
-                return .array([])
+        var items = [(Int, [(String, Element)])]()
+        var count = 0
+        for (key, value) in children {
+            guard let index = Int(key), index >= 0, index < Int.max, String(index) == key else {
+                return .dictionary(children.mapValues { unflattenedRecurse($0) })
             }
-
-            let items =
-                children
-                .map { (Int($0.key)!, $0.value) }
-            let maxIndex = items.lazy.map { $0.0 }.max()!
-
-            var result = [NestedItem<String, Element>](repeating: .none, count: maxIndex + 1)
-            for (index, value) in items {
-                result[index] = unflattenedRecurse(value)
-            }
-            return .array(result)
-        case .dictionary:
-            var result = [String: NestedItem<String, Element>]()
-            for (key, value) in children {
-                result[key] = unflattenedRecurse(value)
-            }
-            return .dictionary(result)
+            items.append((index, value))
+            count = max(count, index + 1)
         }
+
+        var result = [NestedItem<String, Element>](repeating: .none, count: count)
+        for (index, value) in items {
+            result[index] = unflattenedRecurse(value)
+        }
+        return .array(result)
     }
 
     /// Return a flattened representation of the structured contents as an array of values.
